@@ -24,41 +24,52 @@ const gh = (repo) => `https://github.com/njambiiankaranja/${repo}`;
 
 export const projects = [
   {
-    title: "Custom VPC with public and private subnets",
-    summary: "A network for AWS workloads, written as Terraform.",
-    flow: ["VPC", "Public subnet", "NAT gateway", "Private subnet"],
+    title: "Network segmentation: public, private and isolated tiers",
+    summary: "A three-tier network where each server is reachable only from where it should be, tested with real connection attempts.",
+    flow: ["Internet", "Public tier", "Private app tier", "Isolated data tier"],
     points: [
-      "Custom VPC (10.0.0.0/16) with one public and one private subnet.",
-      "An internet gateway serves the public subnet. A NAT gateway lets the private subnet reach out without being reachable from outside.",
-      "Route tables and a security group, all defined in Terraform.",
+      "Three tiers across two availability zones. Only the web tier has a route to the internet, and the data tier has no route out at all.",
+      "Route tables, security groups chained by reference, a network ACL on the data subnets and an S3 gateway endpoint, with shell access through Session Manager and no SSH port.",
+      "Tested with a table of real connection attempts. VPC Flow Logs recorded the blocked ones as REJECT.",
     ],
-    tags: ["Terraform", "VPC", "NAT gateway", "Security groups"],
-    repo: gh("aws-vpc-iac"),
+    tags: ["Terraform", "VPC", "Security groups", "Network ACL", "Flow Logs", "Session Manager"],
+    repo: gh("aws-network-segmentation"),
   },
   {
-    title: "Monitored web server on EC2",
-    summary: "A web server in its own VPC that emails me when it is overloaded.",
-    flow: ["VPC", "EC2 + Nginx", "CloudWatch alarm", "SNS email"],
+    title: "Monitoring lab: alarms, dashboard and incident drills",
+    summary: "A web server with full monitoring, broken on purpose to measure how fast the problem is noticed.",
+    flow: ["Web server", "CloudWatch", "Alarms", "SNS email"],
     points: [
-      "VPC, public subnet, internet gateway and security group, with an Ubuntu EC2 instance that installs Nginx at boot.",
-      "A CloudWatch alarm on CPU above 80% sends an email through SNS.",
-      "Terraform state is kept in S3, and a GitHub Actions pipeline plans and applies changes.",
+      "Seven alarms (CPU, memory, disk, status check, page down, 5xx and 4xx errors), a Route 53 health check from outside AWS and one CloudWatch dashboard, all in Terraform.",
+      "Stopping the web server was detected in 3 minutes 55 seconds. The README records the measured times, a runbook and the false alarms I found.",
+      "Shell access through Session Manager only, with no SSH port open.",
     ],
-    tags: ["Terraform", "EC2", "Nginx", "CloudWatch", "SNS", "GitHub Actions"],
-    repo: gh("terraform-saa-project"),
+    tags: ["Terraform", "CloudWatch", "SNS", "Route 53", "Session Manager"],
+    repo: gh("aws-monitoring-lab"),
   },
   {
-    title: "Queue-driven processing with Lambda",
-    summary: "Messages go onto a queue, and a function saves each one to a database.",
-    flow: ["SQS queue", "Lambda (Python)", "DynamoDB"],
+    title: "Containerised website on ECS Fargate",
+    summary: "A Docker image run as two containers behind a load balancer, defined in Terraform.",
+    flow: ["Docker image", "ECR", "ECS Fargate", "Load balancer"],
     points: [
-      "An SQS queue triggers a Python Lambda function, which writes each message to a DynamoDB table.",
-      "The function runs under its own IAM role, with write access limited to that one table.",
-      "The whole stack is created and removed with terraform apply and destroy.",
+      "An Nginx image stored in ECR with immutable tags and a scan on every push. ECS Fargate keeps two copies running in two availability zones and replaces any that fail.",
+      "A load balancer is the only public entry point and sends traffic only to healthy containers.",
+      "CloudWatch logs and alarms (unhealthy tasks, high CPU) email through SNS, and a GitHub Actions check runs terraform fmt and validate on every pull request.",
     ],
-    // When the S3 upload trigger is added to this repo, add: flow "S3 upload" first and a bullet about it.
-    tags: ["Terraform", "SQS", "Lambda", "Python", "DynamoDB", "IAM"],
-    repo: gh("terraform-event-driven-project"),
+    tags: ["Terraform", "Docker", "ECS Fargate", "ECR", "Load balancer", "CloudWatch"],
+    repo: gh("terraform-ecs-fargate-website"),
+  },
+  {
+    title: "Serverless contact form API",
+    summary: "A form backend that validates each submission, stores it and emails me, with no servers to run.",
+    flow: ["Website form", "API Gateway", "Lambda", "DynamoDB + SNS"],
+    points: [
+      "API Gateway rate-limits requests (5 per second, bursts of 10) and passes them to a Python Lambda function that rejects invalid input.",
+      "Valid submissions are saved to DynamoDB, which deletes them after 90 days, and emailed to me through SNS.",
+      "The function's IAM role can write to one table and publish to one topic, nothing else. A CloudWatch alarm emails me if the function fails.",
+    ],
+    tags: ["Terraform", "API Gateway", "Lambda", "DynamoDB", "SNS", "IAM"],
+    repo: gh("terraform-contact-api"),
   },
   {
     title: "Private media hosting behind CloudFront",
@@ -73,19 +84,6 @@ export const projects = [
     repo: gh("terraform-static-media-project"),
   },
   {
-    title: "Static website on S3 with automatic deploys",
-    summary: "A wedding landing page published by GitHub Actions on every push.",
-    flow: ["git push", "GitHub Actions", "S3 website"],
-    points: [
-      "S3 static website hosting created with Terraform.",
-      "A dedicated IAM user whose policy covers only this one bucket.",
-      "A GitHub Actions workflow syncs the site to S3 on every push to main.",
-    ],
-    note: "The page itself uses an open-source Bootstrap template.",
-    tags: ["Terraform", "S3", "IAM", "GitHub Actions"],
-    repo: gh("wedding-template"),
-  },
-  {
     // Shown only when site.hostedOnAws is true.
     title: "This portfolio, run on AWS",
     summary: "The site you are reading, served from AWS and deployed by a pipeline.",
@@ -96,7 +94,7 @@ export const projects = [
       "Infrastructure in Terraform. GitHub Actions deploys with a short-lived login, so no AWS keys are stored.",
     ],
     tags: ["Terraform", "S3", "CloudFront", "Lambda", "DynamoDB", "SES"],
-    repo: gh("portfolio"),
+    repo: gh("my-portfolio"),
     visible: "awsOnly",
   },
   {
@@ -115,11 +113,11 @@ export const projects = [
 export const skills = [
   {
     group: "Cloud and infrastructure as code",
-    items: ["AWS: S3, EC2, IAM, VPC, Lambda, DynamoDB", "Terraform (HCL)", "Infrastructure as code", "GitHub Actions (CI/CD)", "State management"],
+    items: ["AWS: S3, EC2, IAM, VPC, Lambda, DynamoDB", "AWS: ECS Fargate, CloudWatch, API Gateway, SNS, Route 53", "Terraform (HCL)", "Infrastructure as code", "GitHub Actions (CI/CD)", "State management"],
   },
   {
     group: "Tools and systems",
-    items: ["Linux administration (Ubuntu)", "Terminal operations", "Git", "Microsoft Office Suite"],
+    items: ["Linux administration (Ubuntu)", "Terminal operations", "Git", "Docker", "Microsoft Office Suite"],
   },
   {
     group: "IT support and networks",
@@ -130,11 +128,11 @@ export const skills = [
 export const services = [
   {
     title: "Network and VPC design",
-    text: "Custom VPCs with subnets, route tables and security groups, so each resource is reachable only where it should be.",
+    text: "Custom VPCs with public, private and isolated tiers, route tables and chained security groups, so each resource is reachable only where it should be, with connection tests to prove it.",
   },
   {
     title: "Hosting on AWS",
-    text: "Static sites on S3 and CloudFront with HTTPS, or a web app on an EC2 server running Nginx.",
+    text: "Static sites on S3 and CloudFront with HTTPS, containers on ECS Fargate behind a load balancer, or a web app on an EC2 server running Nginx.",
   },
   {
     title: "Infrastructure as code",
@@ -150,7 +148,7 @@ export const services = [
   },
   {
     title: "Monitoring and support",
-    text: "CloudWatch alarms, SNS alerts and budget alerts, plus first-line troubleshooting when something stops working.",
+    text: "CloudWatch alarms and dashboards, outside-in health checks, SNS and budget alerts, with a written runbook and measured detection times, plus first-line troubleshooting when something stops working.",
   },
 ];
 
