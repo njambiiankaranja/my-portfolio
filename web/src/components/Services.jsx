@@ -17,6 +17,18 @@ export default function Services() {
               <span className="service-icon"><Icon aria-hidden="true" /></span>
               <h3>{s.title}</h3>
               <p>{s.text}</p>
+              {s.proof && (
+                <div className="service-proof">
+                  <span className="service-proof-label">Proof</span>
+                  <ul>
+                    {s.proof.map((x) => (
+                      <li key={x.repo + x.label}>
+                        <a href={x.repo} target="_blank" rel="noopener noreferrer">{x.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
             );
           })}

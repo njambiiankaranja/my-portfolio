@@ -129,26 +129,50 @@ export const services = [
   {
     title: "Network and VPC design",
     text: "Custom VPCs with public, private and isolated tiers, route tables and chained security groups, so each resource is reachable only where it should be, with connection tests to prove it.",
+    proof: [
+      { repo: gh("aws-network-segmentation"), label: "Tiered network with connection tests" },
+      { repo: gh("aws-vpc-iac"), label: "VPC defined in Terraform" },
+    ],
   },
   {
     title: "Hosting on AWS",
     text: "Static sites on S3 and CloudFront with HTTPS, containers on ECS Fargate behind a load balancer, or a web app on an EC2 server running Nginx.",
+    proof: [
+      { repo: gh("terraform-ecs-fargate-website"), label: "ECS Fargate behind a load balancer" },
+      { repo: gh("my-portfolio"), label: "This site, on S3 and CloudFront" },
+    ],
   },
   {
     title: "Infrastructure as code",
     text: "Terraform setups with remote state, so an environment can be rebuilt or removed with one command.",
+    proof: [
+      { repo: gh("terraform-saa-project"), label: "Multi-tier setup with remote state" },
+      { repo: gh("aws-network-segmentation"), label: "Network with remote state" },
+    ],
   },
   {
     title: "CI/CD pipelines",
     text: "GitHub Actions workflows that check and deploy your code on every push, with no manual uploads.",
+    proof: [
+      { repo: gh("my-portfolio"), label: "Deploys automatically on push, no stored AWS keys" },
+      { repo: gh("aws-tier-observability"), label: "Pipeline for a multi-tier setup" },
+    ],
   },
   {
     title: "Serverless backends",
     text: "Lambda, API Gateway, DynamoDB and SQS for contact forms, small APIs and queued jobs, billed only when used.",
+    proof: [
+      { repo: gh("terraform-contact-api"), label: "Contact form API, checked on every pull request" },
+      { repo: gh("terraform-event-driven-project"), label: "S3, SQS, Lambda and DynamoDB" },
+    ],
   },
   {
     title: "Monitoring and support",
     text: "CloudWatch alarms and dashboards, outside-in health checks, SNS and budget alerts, with a written runbook and measured detection times, plus first-line troubleshooting when something stops working.",
+    proof: [
+      { repo: gh("aws-alarm-states-lab"), label: "Alarm states, measured and recorded" },
+      { repo: gh("aws-monitoring-lab"), label: "Dashboard, health check and incident drills" },
+    ],
   },
 ];
 
