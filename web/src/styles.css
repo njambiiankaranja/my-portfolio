@@ -129,6 +129,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .service-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--surface-2); color: var(--accent); font-size: 1.2rem; margin-bottom: 16px; }
 .service h3 { font-size: 1.08rem; margin-bottom: 8px; }
 .service p { color: var(--muted); font-size: 0.96rem; margin: 0; }
+.service-proof { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.service-proof-label { display: block; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.service-proof ul { list-style: none; margin: 0; padding: 0; }
+.service-proof li { margin-bottom: 4px; font-size: 0.93rem; }
 
 /* credentials */
 .cred-list { border-top: 1px solid var(--line); }

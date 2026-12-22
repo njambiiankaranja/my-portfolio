@@ -23,6 +23,21 @@ GitHub Actions --OIDC--> IAM role --> S3 sync + CloudFront invalidation
 | One-time state bucket | `bootstrap/` |
 | CI/CD | `.github/workflows/` |
 
+## Pipelines
+
+Two GitHub Actions workflows live in `.github/workflows/`:
+
+| Workflow | Runs when | What it does |
+|---|---|---|
+| `deploy.yml` | A push to `main` changes `web/` or the workflow file, or it is started by hand | Builds the site, signs in to AWS with the short-lived OIDC token, uploads the hashed assets with a one-year cache and the rest with a five-minute cache, then clears the CloudFront cache |
+| `terraform-check.yml` | A pull request changes `terraform/` or `lambda/` | Runs `terraform fmt -check`, `terraform init -backend=false` and `terraform validate` |
+
+The workflows only check the Terraform. They do not apply it.
+
+## Where the Services section links
+
+The "What I can do for you" cards on the site each link to repositories that show the work, for example the network, ECS, serverless and monitoring projects. The links are defined with each service in `web/src/data.js`.
+
 ## Security choices
 - The S3 bucket is fully private; only this CloudFront distribution can read it.
 - GitHub deploys with a short-lived OIDC token, so no AWS keys live in GitHub. Only the `main` branch of this repo can assume the role.
